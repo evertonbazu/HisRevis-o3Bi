@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIS - REVISÃO - 3ºBI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(to bottom, #1e3a8a, #3b82f6);
+            touch-action: manipulation;
+            /* Otimizado para rolagem em PC, mantendo o comportamento em mobile */
+            overflow: auto;
+        }
+        .option-button {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .option-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .option-button:active {
+            transform: scale(0.98);
+        }
+        #feedback {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .screen {
+            min-height: 100vh;
+            width: 100%;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .video-container { 
+            position: relative; 
+            padding-bottom: 56.25%; 
+            height: 0; 
+            overflow: hidden; 
+            max-width: 100%; 
+            background: #000; 
+            border-radius: 1rem; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+        }
+        .video-container iframe { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .heart {
+            color: red;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- Tela de Login / Cadastro -->
+    <div id="login-screen" class="screen">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+            <div id="login-form">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Acessar Jogo</h1>
+                <p class="text-lg text-sky-700 mt-4">Digite seu código e senha para entrar. Se for seu primeiro acesso, clique em "Não Tenho Cadastro".</p>
+                <input type="text" id="login-code" placeholder="Seu código (Ex.: 36123.16)" class="mt-8 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <input type="password" id="login-password" placeholder="Sua senha" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <button id="login-button" class="mt-6 w-full bg-blue-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:bg-blue-600 transition flex items-center justify-center">
+                    <span class="button-text">Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="login-message" class="text-red-500 mt-4 h-5"></p>
+                <div class="flex space-x-2 mt-2">
+                    <button id="go-to-register" class="w-1/2 text-sky-600 hover:underline">Não tenho cadastro</button>
+                    <button id="view-ranking-button" class="w-1/2 text-sky-600 hover:underline">Ver Ranking</button>
+                </div>
+            </div>
+            <div id="register-form" class="hidden">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Criar Cadastro</h1>
+                <p class="text-lg text-sky-700 mt-4">Preencha seus dados para criar um acesso.</p>
+                <input type="text" id="register-name" placeholder="Nome Completo" class="mt-8 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <select id="register-class" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300 bg-white">
+                    <option value="">Selecione sua turma</option>
+                    <option value="5º Ano A">5º Ano A</option>
+                    <option value="5º Ano B">5º Ano B</option>
+                </select>
+                <input type="text" id="register-code" placeholder="Código de acesso (Ex.: 36123.16)" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <input type="password" id="register-password" placeholder="Crie uma senha" class="mt-4 w-full text-xl p-3 rounded-xl border-4 border-sky-300">
+                <button id="register-button" class="mt-6 w-full bg-green-500 text-white text-2xl font-bold py-3 rounded-xl shadow-lg hover:bg-green-600 transition flex items-center justify-center">
+                    <span class="button-text">Cadastrar e Entrar</span>
+                    <div class="loader hidden ml-3"></div>
+                </button>
+                <p id="register-message" class="text-red-500 mt-4 h-5"></p>
+                <button id="back-to-login" class="mt-2 text-sky-600 hover:underline">Já tenho cadastro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Vídeo -->
+    <div id="video-screen" class="screen hidden">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-sky-800">Vamos aprender!</h2>
+            <p class="text-base sm:text-lg text-sky-700 mt-2 mb-4">Assista ao vídeo para revisar o conteúdo!</p>
+            <div class="video-container">
+                <div id="player"></div>
+            </div>
+            <button id="continue-btn" class="mt-8 w-full bg-green-500 text-white text-2xl sm:text-3xl font-bold py-3 sm:py-4 rounded-xl shadow-lg transition transform hover:scale-105 opacity-50 cursor-not-allowed" disabled>
+                Ir para o Jogo!
+            </button>
+            <button id="skip-video-btn" class="mt-2 text-gray-500 hover:text-gray-700 hover:underline">Pular vídeo</button>
+        </div>
+    </div>
+
+    <!-- Tela do Jogo (Quiz) -->
+    <div id="game-screen" class="screen hidden flex-col">
+        <header class="text-center mb-4 sm:mb-8 w-full max-w-4xl">
+            <div class="flex justify-end items-center w-full">
+                <div class="bg-white/50 rounded-full px-4 sm:px-6 py-2">
+                    <span class="text-xl sm:text-2xl font-semibold text-sky-800">Pontos: <span class="score-display">0</span>/12</span>
+                </div>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-4" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">
+                HIS - REVISÃO - 3ºBI
+            </h1>
+             <p class="text-lg sm:text-xl text-white mt-2">Olá, <span id="player-firstname"></span>! Escolha a resposta certa.</p>
+        </header>
+        <main class="w-full bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl text-center max-w-4xl">
+            <div id="question-container" class="mb-6 sm:mb-8 text-xl sm:text-2xl md:text-3xl font-semibold text-sky-800 min-h-[6rem] flex items-center justify-center">
+                <!-- A pergunta aparecerá aqui -->
+            </div>
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <!-- As opções aparecerão aqui -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Tela Final (Game Over) -->
+    <div id="end-screen" class="screen hidden">
+        <div class="bg-white/70 p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center my-8">
+            <div id="end-screen-content">
+                <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">Fim de Jogo!</h1>
+                <p id="final-message" class="text-lg text-sky-800 mt-4 font-semibold"></p>
+                <div class="my-6 text-sky-700">
+                    <div class="text-xl"><strong>Pontuação Final:</strong> <span id="final-score">0</span>/12</div>
+                </div>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-sky-800 mt-6 mb-4">Ranking (Top 100)</h2>
+            <div class="overflow-y-auto h-64 bg-white/50 rounded-lg">
+                <table class="w-full text-left">
+                    <thead class="bg-sky-200 sticky top-0">
+                        <tr>
+                            <th class="p-2">#</th>
+                            <th class="p-2">Nome</th>
+                            <th class="p-2">Pontos</th>
+                            <th class="p-2">Turma</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                        <tr><td colspan="4" class="p-8 text-center"><div class="loader mx-auto"></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button id="play-again-button" class="mt-8 w-full bg-yellow-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-yellow-600 transition">
+                Jogar Novamente
+            </button>
+            <button id="back-from-ranking-button" class="mt-8 w-full bg-gray-500 text-white text-2xl sm:text-3xl font-bold py-3 rounded-xl shadow-lg hover:bg-gray-600 transition hidden">
+                Voltar
+            </button>
+        </div>
+    </div>
+
+    <div id="feedback" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white text-2xl font-bold shadow-2xl opacity-0 pointer-events-none w-11/12 max-w-sm text-center"></div>
+    
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvzdtou17UCu8lmOFg9fxVEaLg1FnWcvexCYUZzqNLcUhiE6mZW_OkxeeI874AXZRT/exec';
+        const NOME_DESTE_JOGO = "HIS - REVISÃO - 3ºBI";
+
+        // --- ELEMENTOS DO DOM ---
+        const loginScreen = document.getElementById('login-screen');
+        const videoScreen = document.getElementById('video-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const continueBtn = document.getElementById('continue-btn');
+        const skipVideoBtn = document.getElementById('skip-video-btn');
+        const loginForm = document.getElementById('login-form');
+        const loginCodeInput = document.getElementById('login-code');
+        const loginPasswordInput = document.getElementById('login-password');
+        const loginButton = document.getElementById('login-button');
+        const loginMessage = document.getElementById('login-message');
+        const goToRegisterButton = document.getElementById('go-to-register');
+        const registerForm = document.getElementById('register-form');
+        const registerNameInput = document.getElementById('register-name');
+        const registerClassInput = document.getElementById('register-class');
+        const registerCodeInput = document.getElementById('register-code');
+        const registerPasswordInput = document.getElementById('register-password');
+        const registerButton = document.getElementById('register-button');
+        const registerMessage = document.getElementById('register-message');
+        const backToLoginButton = document.getElementById('back-to-login');
+        const playerFirstNameEl = document.getElementById('player-firstname');
+        const finalMessageEl = document.getElementById('final-message');
+        const viewRankingButton = document.getElementById('view-ranking-button');
+        const backFromRankingButton = document.getElementById('back-from-ranking-button');
+        const playAgainButton = document.getElementById('play-again-button');
+        const endScreenContent = document.getElementById('end-screen-content');
+        const questionContainer = document.getElementById('question-container');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        
+        // --- ESTADO DO JOGO ---
+        let score = 0;
+        let startTime;
+        let loggedInUser = null;
+        let videoPointsInvalidated = false;
+        let currentQuestionIndex = 0;
+        let shuffledQuestions = [];
+
+        // --- BANCO DE PERGUNTAS ---
+        const questions = [
+            // China Antiga
+            { question: 'Quais são os dois rios mais importantes que foram fundamentais para o desenvolvimento da China Antiga?', options: ['Rio Nilo e Rio Eufrates.', 'Rio Ganges e Rio Indo.', 'Rio Amarelo e Rio Azul.', 'Rio Tigre e Rio Nilo.'], answer: 'Rio Amarelo e Rio Azul.', explanation: 'O Rio Amarelo e o Rio Azul foram os rios principais que permitiram o surgimento e crescimento da China Antiga.' },
+            { question: 'Por que as cheias dos rios Amarelo e Azul eram importantes para a agricultura chinesa?', options: ['As cheias levavam os peixes para as plantações, fertilizando o solo.', 'As águas inundavam as montanhas, criando novos espaços para cultivo.', 'As cheias tornavam as terras próximas aos rios férteis e boas para o plantio.', 'As cheias eram usadas para mover as colheitas para outras regiões.'], answer: 'As cheias tornavam as terras próximas aos rios férteis e boas para o plantio.', explanation: 'As águas transbordavam e depositavam sedimentos, tornando o solo ao redor dos rios muito fértil para a agricultura.' },
+            { question: 'Qual alimento era cultivado em campos inundados, conhecidos como arrozais, e se tornou fundamental para a alimentação chinesa?', options: ['Trigo.', 'Cevada.', 'Arroz.', 'Milho.'], answer: 'Arroz.', explanation: 'O arroz era cultivado em arrozais e é o alimento mais consumido pelos chineses há milhares de anos.' },
+            { question: 'Além da bússola, qual outra importante invenção chinesa é usada até hoje para escrita e registro de informações?', options: ['A pólvora.', 'O papel.', 'O relógio.', 'O vidro.'], answer: 'O papel.', explanation: 'O papel, inventado na China Antiga, é um dos mais importantes legados e é amplamente utilizado ainda hoje.' },
+            { question: 'Qual era o papel do imperador na sociedade chinesa antiga?', options: ['Ele era um líder religioso sem poder político.', 'Ele era o único governante e passava o poder para membros da sua família.', 'Ele era eleito pela população a cada quatro anos.', 'Ele era um general do exército que governava por um curto período.'], answer: 'Ele era o único governante e passava o poder para membros da sua família.', explanation: 'O imperador comandava as cidades e o governo passava para membros da mesma família, em um processo chamado dinastia.' },
+            { question: 'A escrita chinesa antiga era composta por quais tipos de sinais?', options: ['Sinais que representavam apenas números e cálculos matemáticos.', 'Sinais que representavam ideias, objetos, situações e fenômenos.', 'Sinais que correspondiam a sons e sílabas da fala.', 'Sinais que eram desenhados apenas em cascas de árvores.'], answer: 'Sinais que representavam ideias, objetos, situações e fenômenos.', explanation: 'A escrita chinesa era pictográfica e ideográfica, usando sinais para representar ideias, objetos e situações.' },
+            { question: 'O que é a acupuntura, uma técnica medicinal desenvolvida na China Antiga e ainda usada hoje?', options: ['Uma cirurgia complexa para tratar doenças internas.', 'Uma técnica que usa pequenas agulhas em pontos específicos do corpo para aliviar dores.', 'Um método de massagem para relaxar os músculos e articulações.', 'Um tratamento que utiliza ervas medicinais para curar enfermidades.'], answer: 'Uma técnica que usa pequenas agulhas em pontos específicos do corpo para aliviar dores.', explanation: 'A acupuntura é uma técnica em que agulhas finas são colocadas em regiões específicas do corpo para diminuir dores e tratar doenças.' },
+            { question: 'Como a seda, um tecido leve e macio, era produzida na China Antiga?', options: ['A partir de pelos de animais como ovelhas e cabras.', 'A partir de fibras de plantas, como o algodão.', 'A partir dos casulos de uma lagarta, o bicho-da-seda.', 'A partir de minerais encontrados em cavernas chinesas.'], answer: 'A partir dos casulos de uma lagarta, o bicho-da-seda.', explanation: 'A seda é produzida a partir dos casulos do bicho-da-seda, e as técnicas foram mantidas em segredo por muito tempo.' },
+            { question: 'O que significa o termo "dinastia" na história da China Antiga?', options: ['Um período em que o povo elegia seus líderes anualmente.', 'Um governo que passava para membros de uma mesma família, geralmente descendentes do governante.', 'Um sistema onde vários reis governavam diferentes cidades ao mesmo tempo.', 'A união de vários povos sob a liderança de um conselho de sábios.'], answer: 'Um governo que passava para membros de uma mesma família, geralmente descendentes do governante.', explanation: 'Dinastia se refere a um período em que o poder era passado de geração em geração dentro da mesma família governante.' },
+            
+            // Índia Antiga
+            { question: 'Quais rios foram essenciais para o desenvolvimento da civilização na Índia Antiga?', options: ['Rio Nilo e Rio Eufrates.', 'Rio Tigre e Rio Amarelo.', 'Rio Ganges e Rio Indo.', 'Rio Azul e Rio Indo.'], answer: 'Rio Ganges e Rio Indo.', explanation: 'O Rio Ganges e o Rio Indo foram os rios essenciais para o surgimento e a manutenção da civilização indiana.' },
+            { question: 'Qual a principal religião que surgiu na Índia Antiga a partir do encontro de vários povos na região dos rios Indo e Ganges?', options: ['Budismo.', 'Jainismo.', 'Hinduísmo.', 'Siquismo.'], answer: 'Hinduísmo.', explanation: 'O Hinduísmo surgiu na Índia a partir do encontro de vários povos na região dos rios Indo e Ganges.' },
+            { question: 'Além da ervilha e do melão, qual outro produto agrícola importante foi cultivado pelos indianos, sendo também usado para tecidos?', options: ['O trigo.', 'A cana-de-açúcar.', 'O algodão.', 'O milho.'], answer: 'O algodão.', explanation: 'Os indianos foram uns dos primeiros povos a cultivar o algodão e a produzir tecidos a partir dessa planta.' },
+            { question: 'Para que as especiarias, como o cravo-da-índia, eram valiosas antigamente?', options: ['Para serem usadas como moeda em todas as transações comerciais.', 'Principalmente para conservar os alimentos e melhorar o sabor das comidas.', 'Eram usadas para construir casas e monumentos.', 'Eram consumidas em grandes quantidades como alimento principal.'], answer: 'Principalmente para conservar os alimentos e melhorar o sabor das comidas.', explanation: 'As especiarias eram muito valiosas para conservar alimentos e melhorar o sabor, além de serem comercializadas.' },
+            { question: 'O que significa dizer que os hindus, seguidores do Hinduísmo, são politeístas?', options: ['Que eles acreditam em apenas um deus.', 'Que eles acreditam na existência de vários deuses.', 'Que eles não têm nenhuma crença religiosa.', 'Que eles adoram os rios como deuses principais.'], answer: 'Que eles acreditam na existência de vários deuses.', explanation: 'Politeístas são aqueles que acreditam na existência de vários deuses, como é o caso dos hindus.' },
+            { question: 'Por que os indianos consideravam os rios, especialmente o Ganges, sagrados desde a Antiguidade?', options: ['Porque acreditavam que os rios eram habitados por animais míticos.', 'Porque perceberam a grande importância dos rios para a vida humana.', 'Porque os rios eram locais onde eram encontrados tesouros escondidos.', 'Porque a água dos rios era utilizada para a construção de templos.'], answer: 'Porque perceberam a grande importância dos rios para a vida humana.', explanation: 'Os indianos consideravam os rios sagrados devido à sua grande importância para os seres humanos, fornecendo água e fertilidade.' },
+            { question: 'Como as especiarias indianas, como a pimenta e o gengibre, chegaram a outras partes do mundo, como a Europa?', options: ['Foram levadas por exploradores que buscavam novas terras para morar.', 'Foram encontradas naturalmente em vários continentes.', 'Comerciantes de várias partes da Europa faziam longas viagens para comprá-las e revendê-las.', 'Foram enviadas como presentes para outros governantes.'], answer: 'Comerciantes de várias partes da Europa faziam longas viagens para comprá-las e revendê-las.', explanation: 'Comerciantes europeus faziam longas viagens à Índia para comprar especiarias e vendê-las na Europa, espalhando-as pelo mundo.' },
+            { question: 'Por que os portugueses, há mais de 500 anos, tentaram viajar para a Índia?', options: ['Para encontrar novas terras para fundar colônias.', 'Para descobrir novas rotas de navegação para a China.', 'Para comprar especiarias indianas e vendê-las na Europa.', 'Para conhecer as maravilhas arquitetônicas da Índia.'], answer: 'Para comprar especiarias indianas e vendê-las na Europa.', explanation: 'O objetivo principal dos comerciantes europeus, como os portugueses, era comprar as especiarias indianas para vender na Europa.' },
+
+            // Mesopotâmia
+            { question: 'Onde se localizava a Mesopotâmia, conhecida como "terra entre rios", em grande parte hoje?', options: ['Egito e Sudão.', 'China e Índia.', 'Iraque e Síria.', 'Grécia e Turquia.'], answer: 'Iraque e Síria.', explanation: 'A região da antiga Mesopotâmia hoje pertence, em sua maior parte, ao Iraque e Síria.' },
+            { question: 'Quais são os dois rios que deram nome à civilização mesopotâmica?', options: ['Rio Nilo e Rio Jordão.', 'Rio Amarelo e Rio Azul.', 'Rio Ganges e Rio Indo.', 'Rio Tigre e Rio Eufrates.'], answer: 'Rio Tigre e Rio Eufrates.', explanation: 'O Rio Tigre e o Rio Eufrates são os dois rios que deram nome à Mesopotâmia, que significa "terra entre rios".' },
+            { question: 'Além de templos religiosos, para que os zigurates mesopotâmicos também eram usados?', options: ['Como residências dos camponeses e trabalhadores.', 'Para armazenar a produção agrícola e como observatórios de astros.', 'Como centros de lazer e teatros para apresentações.', 'Para a criação de animais e cultivo de jardins.'], answer: 'Para armazenar a produção agrícola e como observatórios de astros.', explanation: 'Os zigurates funcionavam como locais para atividades administrativas, para armazenar a produção agrícola e como observatórios de astros.' },
+            { question: 'Como os mesopotâmicos controlavam as águas dos rios para garantir o sucesso da agricultura?', options: ['Desviando o curso dos rios para longe das cidades.', 'Esperando que as águas secassem completamente para plantar.', 'Aperfeiçoando técnicas de irrigação, como canais e diques.', 'Construindo grandes muros ao redor das plantações para conter as cheias.'], answer: 'Aperfeiçoando técnicas de irrigação, como canais e diques.', explanation: 'Os mesopotâmicos aperfeiçoaram as técnicas de irrigação, como a criação de canais, barragens e diques, para controlar as águas dos rios.' },
+            { question: 'Qual era a posição do rei na sociedade mesopotâmica?', options: ['Era um líder escolhido pelos camponeses para representá-los.', 'Era a pessoa mais importante, considerada representante dos deuses.', 'Tinha pouco poder, pois a sociedade era totalmente igualitária.', 'Era um chefe militar temporário, sem muitas regalias.'], answer: 'Era a pessoa mais importante, considerada representante dos deuses.', explanation: 'Os reis eram as pessoas mais importantes, considerados representantes dos deuses e com muitos privilégios.' },
+            { question: 'O que era a escrita cuneiforme, desenvolvida pelos mesopotâmicos?', options: ['Uma escrita feita com tintas coloridas em pergaminhos.', 'Uma escrita hieroglífica desenhada em pedras.', 'Uma escrita feita em tabletes de barro com ferramentas pontiagudas.', 'Uma escrita que utilizava o alfabeto latino.'], answer: 'Uma escrita feita em tabletes de barro com ferramentas pontiagudas.', explanation: 'A escrita cuneiforme era feita em tabletes de barro, usando ferramentas pontiagudas para gravar os sinais.' },
+            { question: 'Qual famoso rei babilônico unificou a língua e a religião mesopotâmica e ficou conhecido por um código de leis?', options: ['Gilgamesh.', 'Sargão.', 'Hamurabi.', 'Nabucodonosor II.'], answer: 'Hamurabi.', explanation: 'O rei Hamurabi foi um dos mais famosos reis babilônicos, conhecido por unificar a Mesopotâmia e criar um código de leis escritas.' },
+            { question: 'Qual invenção mesopotâmica foi fundamental para o transporte e o trabalho, e ainda é usada em diversas máquinas e veículos?', options: ['O arado.', 'A vela para barcos.', 'A roda.', 'A carroça.'], answer: 'A roda.', explanation: 'A invenção da roda foi um dos importantes saberes desenvolvidos pelos mesopotâmicos, com grande impacto no transporte e trabalho.' },
+            { question: 'Qual a principal característica da religiosidade mesopotâmica, em que se acreditava na existência de vários deuses?', options: ['Monoteísta.', 'Animista.', 'Politeísta.', 'Ateísta.'], answer: 'Politeísta.', explanation: 'A religiosidade mesopotâmica era politeísta, ou seja, acreditava-se na existência de vários deuses.' },
+            { question: 'O que era o Código de Hamurabi, um dos legados mesopotâmicos?', options: ['Uma coleção de histórias e mitos da Mesopotâmia.', 'O primeiro conjunto de leis escritas que ordenou o Império Babilônico.', 'Um livro de orações e rituais religiosos.', 'Um manual de agricultura e técnicas de irrigação.'], answer: 'O primeiro conjunto de leis escritas que ordenou o Império Babilônico.', explanation: 'O Código de Hamurabi foi o primeiro conjunto de leis escritas, criado durante o governo do rei Hamurabi para ordenar o império.' },
+            { question: 'O que eram os Jardins Suspensos da Babilônia, uma das Sete Maravilhas do Mundo Antigo?', options: ['Um grande cemitério para os reis babilônicos.', 'Uma edificação com vários andares de vegetação, flores e fontes.', 'Um tipo de fortaleza militar com paredes de pedra.', 'Um grande mercado ao ar livre para comércio de especiarias.'], answer: 'Uma edificação com vários andares de vegetação, flores e fontes.', explanation: 'Os Jardins Suspensos da Babilônia eram uma edificação com seis andares de árvores, flores, esculturas, piscinas e fontes.' },
+            { question: 'Por que as cidades da Mesopotâmia construíram grandes muros para se proteger?', options: ['Para demarcar os limites de suas terras férteis.', 'Para se proteger de guerras e conflitos entre povos.', 'Para evitar a entrada de animais selvagens.', 'Para controlar o fluxo de pessoas e mercadorias.'], answer: 'Para se proteger de guerras e conflitos entre povos.', explanation: 'As cidades construíram grandes muros para se proteger de guerras e conflitos, pois vários povos tentavam ocupá-la.' }
+        ];
+
+
+        // --- FUNÇÕES GERAIS E DE TELA ---
+        function showScreen(screenToShow) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.add('hidden'));
+            screenToShow.classList.remove('hidden');
+        }
+
+        function toggleButtonLoader(button, show) {
+            const buttonText = button.querySelector('.button-text');
+            const loader = button.querySelector('.loader');
+            if (buttonText && loader) {
+                buttonText.style.display = show ? 'none' : 'inline';
+                loader.style.display = show ? 'inline-block' : 'none';
+            }
+            button.disabled = show;
+        }
+
+        async function callAppsScript(action, data) {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'cors',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8', },
+                    body: JSON.stringify({ action, ...data })
+                });
+                if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); }
+                return await response.json();
+            } catch (error) {
+                console.error("Erro ao contatar o Apps Script:", error);
+                return { status: 'error', message: 'Falha de comunicação. Verifique a publicação do script e sua conexão.' };
+            }
+        }
+        
+        function capitalizeName(name) {
+            return name.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function handleSuccessfulLogin(userData) {
+            const firstName = userData.name.split(' ')[0];
+            loggedInUser = { ...userData, firstName };
+            sessionStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+            playerFirstNameEl.textContent = firstName;
+            showScreen(videoScreen);
+        }
+
+        // --- LÓGICA DE LOGIN E CADASTRO ---
+        loginButton.addEventListener('click', async () => {
+            const code = loginCodeInput.value.trim();
+            const password = loginPasswordInput.value.trim();
+            loginMessage.textContent = '';
+            if (!code || !password) {
+                loginMessage.textContent = 'Preencha o código e a senha.';
+                return;
+            }
+            toggleButtonLoader(loginButton, true);
+            const result = await callAppsScript('login', { code, password });
+            toggleButtonLoader(loginButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: result.name, code: code, turma: result.turma });
+            } else if (result.status === 'not_found') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                registerCodeInput.value = code;
+                registerCodeInput.removeAttribute('readonly');
+            } else {
+                loginMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+        
+        goToRegisterButton.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            loginMessage.textContent = '';
+            registerCodeInput.removeAttribute('readonly');
+            registerCodeInput.value = '';
+        });
+
+        registerButton.addEventListener('click', async () => {
+            const rawName = registerNameInput.value.trim();
+            const turma = registerClassInput.value;
+            const code = registerCodeInput.value.trim();
+            const password = registerPasswordInput.value.trim();
+            registerMessage.textContent = '';
+            if (!rawName || !turma || !code || !password) {
+                registerMessage.textContent = 'Todos os campos são obrigatórios.';
+                return;
+            }
+            const name = capitalizeName(rawName);
+            toggleButtonLoader(registerButton, true);
+            const data = { name, turma, code, password };
+            const result = await callAppsScript('register', data);
+            toggleButtonLoader(registerButton, false);
+            if (result.status === 'success') {
+                handleSuccessfulLogin({ name: name, code: code, turma: turma });
+            } else {
+                registerMessage.textContent = result.message || 'Ocorreu um erro.';
+            }
+        });
+
+        backToLoginButton.addEventListener('click', () => {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            registerMessage.textContent = '';
+        });
+
+        loginPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        loginCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') loginButton.click(); });
+        registerPasswordInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerCodeInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+        registerNameInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') registerButton.click(); });
+
+        window.addEventListener('load', () => {
+            const user = sessionStorage.getItem('loggedInUser');
+            if (user) {
+                loggedInUser = JSON.parse(user);
+                playerFirstNameEl.textContent = loggedInUser.firstName;
+                showScreen(videoScreen);
+            } else {
+                showScreen(loginScreen);
+            }
+            updateScoreDisplay();
+        });
+        
+        // --- LÓGICA DO VÍDEO ---
+        let player;
+        let progressCheckInterval;
+        let maxWatchedTime = 0;
+
+        function updateScoreDisplay() {
+            document.querySelectorAll('.score-display').forEach(el => el.textContent = score);
+        }
+        
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: '4vUO0X9E9-c',
+                playerVars: { 'playsinline': 1, 'rel': 0, 'controls': 1 },
+                events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange }
+            });
+        }
+
+        function onPlayerReady(event) {
+            maxWatchedTime = 0;
+            videoPointsInvalidated = false;
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                clearInterval(progressCheckInterval); 
+                progressCheckInterval = setInterval(() => {
+                    const currentTime = player.getCurrentTime();
+                    const duration = player.getDuration();
+
+                    if (currentTime > maxWatchedTime + 1.5) {
+                        player.seekTo(maxWatchedTime, true);
+                    } else if (currentTime > maxWatchedTime) {
+                        maxWatchedTime = currentTime;
+                    }
+
+                    if ((maxWatchedTime / duration) >= 0.9) {
+                        if (continueBtn.disabled) {
+                            continueBtn.disabled = false;
+                            continueBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        }
+                    }
+                }, 500);
+            } else {
+                clearInterval(progressCheckInterval);
+            }
+        }
+
+        continueBtn.addEventListener('click', () => {
+            if (!continueBtn.disabled) {
+                showScreen(gameScreen);
+                startGame();
+            }
+        });
+
+        skipVideoBtn.addEventListener('click', () => {
+            score = 0;
+            updateScoreDisplay();
+            showScreen(gameScreen);
+            startGame();
+        });
+
+        // --- LÓGICA DO QUIZ ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame() {
+            player.stopVideo();
+            score = 0;
+            currentQuestionIndex = 0;
+            shuffledQuestions = shuffleArray([...questions]).slice(0, 12); // Pega 12 questões aleatórias
+            startTime = new Date();
+            updateScoreDisplay();
+            displayNextQuestion();
+        }
+
+        function displayNextQuestion() {
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            questionContainer.textContent = `${currentQuestion.question}`;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button', 'w-full', 'bg-white', 'text-sky-700', 'text-lg', 'sm:text-xl', 'font-bold', 'py-4', 'px-2', 'rounded-xl', 'shadow-lg', 'border-b-8', 'border-sky-300', 'hover:border-sky-400');
+                button.addEventListener('click', handleAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function handleAnswer(e) {
+            const selectedOption = e.target.textContent;
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const correctAnswer = currentQuestion.answer;
+            const explanation = currentQuestion.explanation;
+
+            optionsContainer.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctAnswer) {
+                score++;
+                showFeedback(`Correto! +1 Ponto! 🎉`, explanation, true);
+                e.target.classList.remove('bg-white', 'border-sky-300');
+                e.target.classList.add('bg-green-400', 'border-green-600', 'text-white');
+            } else {
+                const wrongFeedbackMsg = `Ops! A resposta certa é "${correctAnswer}".`;
+                showFeedback(wrongFeedbackMsg, explanation, false);
+                e.target.classList.remove('bg-white', 'border-sky-300');
+                e.target.classList.add('bg-red-400', 'border-red-600', 'text-white');
+            }
+            
+            updateScoreDisplay();
+        }
+
+        function showFeedback(message, explanation, isCorrect) {
+            feedbackEl.innerHTML = `
+                <strong class="block text-3xl">${message}</strong>
+                <span class="text-xl mt-2 block">${explanation}</span>
+                <button id="continue-feedback-btn" class="mt-4 bg-white text-sky-800 text-xl font-bold py-2 px-8 rounded-xl shadow-md hover:bg-gray-200 transition">Continuar</button>
+            `;
+            feedbackEl.className = `fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-6 sm:p-8 rounded-2xl text-white font-bold shadow-2xl opacity-0 w-11/12 max-w-sm text-center ${isCorrect ? 'bg-green-500' : 'bg-red-500'}`;
+            
+            feedbackEl.classList.remove('opacity-0', 'pointer-events-none');
+            feedbackEl.style.transform = 'translate(-50%, -50%) scale(1)';
+
+            document.getElementById('continue-feedback-btn').addEventListener('click', () => {
+                feedbackEl.style.transform = 'translate(-50%, -50%) scale(0.5)';
+                feedbackEl.classList.add('opacity-0', 'pointer-events-none');
+                
+                currentQuestionIndex++;
+                if (currentQuestionIndex >= shuffledQuestions.length) {
+                    endGame();
+                } else {
+                    displayNextQuestion();
+                }
+            }, { once: true });
+        }
+        
+        function getMotivationalMessage(finalScore) {
+            if (finalScore >= 10) {
+                return "Excelente, " + loggedInUser.firstName + "! Você domina a história! 🏆";
+            } else if (finalScore >= 6) {
+                return "Muito bem, " + loggedInUser.firstName + "! Continue praticando para ficar ainda melhor. 👍";
+            } else {
+                return "Não desista, " + loggedInUser.firstName + "! Cada tentativa é um passo para aprender mais. ✨";
+            }
+        }
+        
+        // --- LÓGICA DE FIM DE JOGO E RANKING ---
+        function resetGame() {
+            score = 0;
+            currentQuestionIndex = 0;
+            videoPointsInvalidated = false;
+            maxWatchedTime = 0;
+            startTime = null;
+
+            updateScoreDisplay();
+            
+            if (player && typeof player.seekTo === 'function') {
+                player.seekTo(0, true);
+                player.stopVideo();
+            }
+            
+            continueBtn.disabled = true;
+            continueBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            showScreen(videoScreen);
+        }
+
+        async function endGame() {
+            const endTime = new Date();
+            const timeSpent = Math.round((endTime - startTime) / 1000);
+            
+            showScreen(endScreen);
+            endScreenContent.classList.remove('hidden');
+            playAgainButton.classList.remove('hidden');
+            backFromRankingButton.classList.add('hidden');
+            document.getElementById('final-score').textContent = score;
+            finalMessageEl.textContent = getMotivationalMessage(score);
+            
+            const result = await callAppsScript('saveScoreAndGetRanking', { 
+                fullName: loggedInUser.name, 
+                turma: loggedInUser.turma, 
+                score: score, 
+                time: timeSpent,
+                nomeDoJogo: NOME_DESTE_JOGO,
+                code: loggedInUser.code
+            });
+            
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+        
+        async function displayRanking() {
+            showScreen(endScreen);
+            endScreenContent.classList.add('hidden');
+            playAgainButton.classList.add('hidden');
+            backFromRankingButton.classList.remove('hidden');
+
+            const result = await callAppsScript('getRanking', { nomeDoJogo: NOME_DESTE_JOGO });
+            if (result.status === 'success') {
+                populateRankingTable(result.ranking);
+            } else {
+                document.getElementById('ranking-body').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${result.message}</td></tr>`;
+            }
+        }
+
+        viewRankingButton.addEventListener('click', displayRanking);
+        
+        backFromRankingButton.addEventListener('click', () => {
+            showScreen(loginScreen);
+        });
+
+        function populateRankingTable(ranking) {
+            const tbody = document.getElementById('ranking-body');
+            tbody.innerHTML = '';
+            if(ranking.length === 0){
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center">Ainda não há pontuações. Seja o primeiro!</td></tr>`;
+                return;
+            }
+            ranking.forEach((entry, index) => {
+                const isCurrentUser = loggedInUser && entry.code === loggedInUser.code;
+                const row = `
+                    <tr class="border-b border-sky-100 ${isCurrentUser ? 'bg-yellow-200' : ''}">
+                        <td class="p-2 font-bold">${index + 1}</td>
+                        <td class="p-2">${entry.name}</td>
+                        <td class="p-2">${entry.score}</td>
+                        <td class="p-2">${entry.turma}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        playAgainButton.addEventListener('click', resetGame);
+
+    </script>
+</body>
+</html>
